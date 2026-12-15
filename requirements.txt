@@ -1,0 +1,4 @@
+alpaca-py
+pandas
+streamlit>=1.38,<2
+plotly>=5.20,<7
