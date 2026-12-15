@@ -322,7 +322,6 @@ def render_dashboard():
             rows.append({
                 "Ticker": symbol,
                 "Investment name": asset_name,
-                "Description": asset_description,
                 "Type": kind,
                 "Latest close": r["price"],
                 "Signal": r["signal"],
