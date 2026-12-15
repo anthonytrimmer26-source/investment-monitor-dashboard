@@ -28,6 +28,37 @@ CRYPTO_UNIVERSE = [
     "XLM/USD", "LINK/USD", "LTC/USD",
 ]
 
+# Human-readable labels shown alongside ticker symbols.
+ASSET_INFO = {
+    "SOFI": ("SoFi Technologies, Inc.", "Digital financial services company offering banking, lending, and investing products."),
+    "F": ("Ford Motor Company", "Automaker producing cars, trucks, commercial vehicles, and related services."),
+    "BAC": ("Bank of America Corporation", "Large US bank providing consumer banking, lending, wealth management, and business financial services."),
+    "PFE": ("Pfizer Inc.", "Global pharmaceutical company that develops and sells prescription medicines and vaccines."),
+    "T": ("AT&T Inc.", "Telecommunications company providing wireless, broadband, and connectivity services."),
+    "INTC": ("Intel Corporation", "Semiconductor company designing and manufacturing processors and other computing chips."),
+    "CSCO": ("Cisco Systems, Inc.", "Technology company providing networking, cybersecurity, collaboration, and IT infrastructure products."),
+    "HPQ": ("HP Inc.", "Technology company known for personal computers, printers, and related services."),
+    "KO": ("The Coca-Cola Company", "Beverage company that sells soft drinks, water, sports drinks, and other beverages."),
+    "KHC": ("The Kraft Heinz Company", "Packaged food and beverage company with brands across meals, condiments, and snacks."),
+    "NU": ("Nu Holdings Ltd.", "Digital financial services company operating the Nubank platform, including banking and credit products."),
+    "SNAP": ("Snap Inc.", "Technology and social media company best known for Snapchat and its augmented-reality products."),
+    "C": ("Citigroup Inc.", "Global financial services company providing banking, credit cards, and institutional services."),
+    "VALE": ("Vale S.A.", "Global mining company focused on iron ore, nickel, and other materials."),
+    "WBD": ("Warner Bros. Discovery, Inc.", "Media and entertainment company operating film, television, streaming, and news businesses."),
+    "USB": ("U.S. Bancorp", "US financial services company offering consumer and commercial banking, payments, and wealth services."),
+    "KEY": ("KeyCorp", "Bank holding company operating KeyBank and providing consumer and commercial financial services."),
+    "VZ": ("Verizon Communications Inc.", "Telecommunications company providing wireless, broadband, and network services."),
+    "JBLU": ("JetBlue Airways Corporation", "US airline providing passenger air travel and related services."),
+    "AAL": ("American Airlines Group Inc.", "Airline holding company operating American Airlines and regional air services."),
+    "XRP/USD": ("XRP", "Digital asset associated with the XRP Ledger, a network designed for fast value transfers."),
+    "BTC/USD": ("Bitcoin", "Decentralized digital currency that operates on a peer-to-peer blockchain network."),
+    "ADA/USD": ("Cardano (ADA)", "Digital asset powering Cardano, a proof-of-stake blockchain platform."),
+    "DOGE/USD": ("Dogecoin", "Cryptocurrency that began as a meme-inspired digital currency and is used for peer-to-peer transfers."),
+    "XLM/USD": ("Stellar (XLM)", "Digital asset used on the Stellar network, which focuses on moving and exchanging value."),
+    "LINK/USD": ("Chainlink (LINK)", "Digital asset used in the Chainlink ecosystem, which connects blockchain applications with external data and services."),
+    "LTC/USD": ("Litecoin", "Peer-to-peer cryptocurrency designed for payments, based on technology related to Bitcoin."),
+}
+
 st.set_page_config(page_title="Investment Monitor", page_icon="📈", layout="wide")
 
 st.markdown("""
@@ -275,8 +306,11 @@ st.subheader("Best eligible opportunities")
 if all_results:
     rows = []
     for symbol, (kind, r) in all_results.items():
+        asset_name, asset_description = ASSET_INFO.get(symbol, (symbol, "Description not yet available."))
         rows.append({
-            "Asset": symbol,
+            "Ticker": symbol,
+            "Investment name": asset_name,
+            "Description": asset_description,
             "Type": kind,
             "Latest close": r["price"],
             "Signal": r["signal"],
@@ -314,8 +348,15 @@ st.divider()
 st.subheader("Asset details")
 available = list(all_results.keys())
 if available:
-    chosen = st.selectbox("Choose an asset", available)
+    chosen = st.selectbox(
+        "Choose an asset",
+        available,
+        format_func=lambda symbol: f"{symbol} — {ASSET_INFO.get(symbol, (symbol, ''))[0]}"
+    )
     kind, item = all_results[chosen]
+    asset_name, asset_description = ASSET_INFO.get(chosen, (chosen, "Description not yet available."))
+    st.markdown(f"### {asset_name} ({chosen})")
+    st.caption(asset_description)
     d = item["data"]
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=d.index, y=d["close"], mode="lines", name="Daily close", line=dict(width=2)))
